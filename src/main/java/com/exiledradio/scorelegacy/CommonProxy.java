@@ -15,6 +15,11 @@ public class CommonProxy {
         //noop on the server
     }
 
+    /** Client only: every mod has registered its GUI handler by now. */
+    public void loadComplete() {
+        //noop on the server
+    }
+
     /** The client's world, for recipe lookups when there is no integrated server. Null on a server. */
     @Nullable
     public World getClientWorld() {

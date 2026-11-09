@@ -20,6 +20,11 @@ public class ClientProxy extends CommonProxy {
     }
 
     @Override
+    public void loadComplete() {
+        FailedGuiGuard.install();
+    }
+
+    @Override
     public World getClientWorld() {
         return Minecraft.getMinecraft().world;
     }

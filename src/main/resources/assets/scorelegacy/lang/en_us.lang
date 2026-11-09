@@ -230,3 +230,4 @@ keybind.scorelegacy.category=Sophisticated Storage and Backpacks
 gui.scorelegacy.error.add.any_upgrade_exists=The infinity upgrade can only be added to a storage without other upgrades
 gui.scorelegacy.error.add.no_upgrade_can_be_added=No other upgrade can be added next to an infinity upgrade
 gui.scorelegacy.error.remove.infinity_upgrade_only_admin=Only an operator can take out this infinity upgrade
+message.scorelegacy.gui_failed=%s couldn't open that screen, so it was closed to keep your inventory in sync. Try again.

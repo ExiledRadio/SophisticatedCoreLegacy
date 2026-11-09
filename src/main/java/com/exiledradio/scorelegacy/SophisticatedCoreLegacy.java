@@ -54,4 +54,9 @@ public class SophisticatedCoreLegacy {
     public void postInit(net.minecraftforge.fml.common.event.FMLPostInitializationEvent event) {
         com.exiledradio.scorelegacy.compat.MaterialCompat.postInit();
     }
+
+    @Mod.EventHandler
+    public void loadComplete(net.minecraftforge.fml.common.event.FMLLoadCompleteEvent event) {
+        proxy.loadComplete();
+    }
 }
