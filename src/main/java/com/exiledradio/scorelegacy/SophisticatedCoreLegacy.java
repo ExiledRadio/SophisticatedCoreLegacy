@@ -47,6 +47,7 @@ public class SophisticatedCoreLegacy {
     public void preInit(FMLPreInitializationEvent event) {
         ModFluids.register();
         CorePacketHandler.init();
+        com.exiledradio.scorelegacy.settings.SettingsNetwork.init();
         proxy.preInit();
     }
 
@@ -57,6 +58,7 @@ public class SophisticatedCoreLegacy {
 
     @Mod.EventHandler
     public void loadComplete(net.minecraftforge.fml.common.event.FMLLoadCompleteEvent event) {
+        com.exiledradio.scorelegacy.settings.ModSettings.build();
         proxy.loadComplete();
     }
 }

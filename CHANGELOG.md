@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0
+
+- **Sophisticated Settings:** one settings screen for Sophisticated Backpacks Legacy and Sophisticated Storage Legacy, opened from each mod's Config button in Mods. Features with on/off switches, search, Restart and Client/Server badges, a list editor, and operators can change a server's settings from the screen. The .cfg files do not change. Backpacks and Storage register with it.
+- When a mod's screen fails to open, the player's inventory is put back in step with the server instead of clicks snapping back.
+
 ## 1.1.0 (2026-10-21)
 
 Adds what Sophisticated Storage Legacy and the new Backpacks features need; both require 1.1.0.
