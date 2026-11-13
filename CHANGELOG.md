@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Storage screens taller than the window now scroll their rows (mouse wheel or the bar on the right) instead of running off screen. Hit at GUI scale 4 on 1080p with gold, diamond and bigger backpacks and the large Storage tiers. The settings screen scrolls too.
+
 ## 1.1.0 (2026-10-21)
 
 Adds what Sophisticated Storage Legacy and the new Backpacks features need; both require 1.1.0.

@@ -6,6 +6,7 @@ package com.exiledradio.scorelegacy.client.gui.settings;
 import com.exiledradio.scorelegacy.client.gui.utils.GuiHelper;
 import com.exiledradio.scorelegacy.client.gui.utils.Position;
 import com.exiledradio.scorelegacy.client.gui.utils.SlotOverlays;
+import com.exiledradio.scorelegacy.client.gui.utils.StorageSlotScroller;
 import com.exiledradio.scorelegacy.client.gui.utils.TranslationHelper;
 import com.exiledradio.scorelegacy.common.gui.SettingsContainerBase;
 import com.exiledradio.scorelegacy.common.gui.StorageBackgroundProperties;
@@ -33,16 +34,33 @@ public class SettingsScreenBase extends GuiContainer {
     private final SettingsContainerBase container;
     private SettingsTabControl tabControl;
     private int dragButton = -1;
+    // Null for storages with their own slot layout (Storage's limited barrels).
+    private final StorageSlotScroller slotScroller;
 
     public SettingsScreenBase(SettingsContainerBase container) {
         super(container);
         this.container = container;
         xSize = container.getBackgroundProperties().getSlotsOnLine() * 18 + 14;
         ySize = 114 + container.getStorageInventoryHeight();
+        slotScroller = canScrollStorageSlots() ? new StorageSlotScroller(container.inventorySlots.subList(0, container.getNumberOfSlots()),
+                java.util.Collections.emptyList(), container.getSlotsOnLine(), container.getNumberOfRows()) : null;
+    }
+
+    /** Whether the storage rows may scroll when the screen is taller than the window (plain rows of slots only). */
+    protected boolean canScrollStorageSlots() {
+        return container.getStorageInventoryHeight() == container.getNumberOfRows() * 18;
+    }
+
+    private int getVisibleStorageHeight() {
+        return slotScroller == null ? container.getStorageInventoryHeight() : slotScroller.getVisibleRows() * 18;
     }
 
     @Override
     public void initGui() {
+        if (slotScroller != null) {
+            slotScroller.update(height);
+            ySize = 114 + getVisibleStorageHeight();
+        }
         super.initGui();
         tabControl = new SettingsTabControl(new Position(guiLeft + xSize, guiTop + 4), this, container);
     }
@@ -69,12 +87,15 @@ public class SettingsScreenBase extends GuiContainer {
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         StorageBackgroundProperties properties = container.getBackgroundProperties();
         mc.getTextureManager().bindTexture(properties.getTexture());
-        int halfSlotHeight = container.getStorageInventoryHeight() / 2;
-        int bottomHeight = container.getStorageInventoryHeight() - halfSlotHeight;
+        int halfSlotHeight = getVisibleStorageHeight() / 2;
+        int bottomHeight = getVisibleStorageHeight() - halfSlotHeight;
         Gui.drawModalRectWithCustomSizedTexture(guiLeft, guiTop, 0, 0, xSize, SLOTS_Y_OFFSET + halfSlotHeight, 256, 256);
         Gui.drawModalRectWithCustomSizedTexture(guiLeft, guiTop + SLOTS_Y_OFFSET + halfSlotHeight, 0, 256 - (PLAYER_INVENTORY_HEIGHT + bottomHeight),
                 xSize, PLAYER_INVENTORY_HEIGHT + bottomHeight, 256, 256);
         drawStorageSlotsBackground();
+        if (slotScroller != null) {
+            slotScroller.drawScrollbar(guiLeft + xSize - 6, guiTop + SLOTS_Y_OFFSET);
+        }
         tabControl.render(mouseX, mouseY, partialTicks);
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
     }
@@ -82,6 +103,10 @@ public class SettingsScreenBase extends GuiContainer {
     /** The storage slots' backgrounds: rows of slots by default. */
     protected void drawStorageSlotsBackground() {
         mc.getTextureManager().bindTexture(GuiHelper.SLOTS_BACKGROUND);
+        if (slotScroller != null && slotScroller.isScrolling()) {
+            slotScroller.drawSlotBackgrounds(guiLeft, guiTop);
+            return;
+        }
         int slotsOnLine = container.getSlotsOnLine();
         int fullRows = container.getNumberOfSlots() / slotsOnLine;
         int remaining = container.getNumberOfSlots() % slotsOnLine;
@@ -100,6 +125,9 @@ public class SettingsScreenBase extends GuiContainer {
         if (tabControl.isMouseOver(mouseX, mouseY) && tabControl.mouseClicked(mouseX, mouseY, mouseButton)) {
             return;
         }
+        if (mouseButton == 0 && slotScroller != null && slotScroller.scrollTo(mouseX, mouseY, guiLeft + xSize - 6, guiTop + SLOTS_Y_OFFSET)) {
+            return;
+        }
         Slot slot = getSlotAt(mouseX, mouseY);
         if (slot != null) {
             dragButton = mouseButton;
@@ -115,6 +143,20 @@ public class SettingsScreenBase extends GuiContainer {
         if (slot != null && dragButton == clickedMouseButton) {
             tabControl.handleSlotClick(slot.getSlotIndex(), clickedMouseButton);
         }
+    }
+
+    @Override
+    public void handleMouseInput() throws IOException {
+        int wheel = org.lwjgl.input.Mouse.getEventDWheel();
+        if (wheel != 0 && slotScroller != null && slotScroller.isScrolling()) {
+            int mouseX = org.lwjgl.input.Mouse.getEventX() * width / mc.displayWidth;
+            int mouseY = height - org.lwjgl.input.Mouse.getEventY() * height / mc.displayHeight - 1;
+            if (mouseX >= guiLeft && mouseX < guiLeft + xSize && mouseY >= guiTop + SLOTS_Y_OFFSET && mouseY < guiTop + SLOTS_Y_OFFSET + getVisibleStorageHeight()) {
+                slotScroller.scroll(-Integer.signum(wheel));
+                return;
+            }
+        }
+        super.handleMouseInput();
     }
 
     @Override
