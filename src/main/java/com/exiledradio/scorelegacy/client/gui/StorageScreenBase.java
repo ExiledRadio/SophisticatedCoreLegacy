@@ -7,6 +7,7 @@ import com.exiledradio.scorelegacy.client.gui.controls.Button;
 import com.exiledradio.scorelegacy.client.gui.controls.ButtonDefinition;
 import com.exiledradio.scorelegacy.client.gui.utils.Dimension;
 import com.exiledradio.scorelegacy.client.gui.utils.SlotOverlays;
+import com.exiledradio.scorelegacy.client.gui.utils.StorageSlotScroller;
 import com.exiledradio.scorelegacy.client.gui.utils.TextureBlitData;
 import com.exiledradio.scorelegacy.client.gui.utils.UV;
 import com.exiledradio.scorelegacy.util.SortBy;
@@ -75,6 +76,9 @@ public abstract class StorageScreenBase extends GuiContainer {
             GuiHelper.SMALL_BUTTON_HOVERED_BACKGROUND);
     private Button sortButton;
     private ToggleButton<SortBy> sortByButton;
+    // Null for storages with their own slot layout (Storage's limited barrels).
+    private final StorageSlotScroller slotScroller;
+    private boolean draggingScrollbar = false;
 
     public StorageScreenBase(StorageContainerBase container) {
         super(container);
@@ -82,6 +86,23 @@ public abstract class StorageScreenBase extends GuiContainer {
         // Full width even when a tank or battery takes columns: they are drawn in those columns.
         xSize = container.getBackgroundProperties().getSlotsOnLine() * 18 + 14;
         ySize = 114 + container.getStorageInventoryHeight();
+        slotScroller = canScrollStorageSlots() ? new StorageSlotScroller(
+                container.inventorySlots.subList(0, container.getNumberOfInventorySlots()),
+                container.inventorySlots.subList(container.getNumberOfInventorySlots(), container.getFirstUpgradeSlot() + container.getNumberOfUpgradeSlots()),
+                container.getSlotsOnLine(), container.getNumberOfRows()) : null;
+    }
+
+    /**
+     * Whether the storage rows may scroll when the screen is taller than the window. Only for the
+     * plain rows-of-slots layout; screens that place their slots themselves return false.
+     */
+    protected boolean canScrollStorageSlots() {
+        return container.getStorageInventoryHeight() == container.getNumberOfRows() * 18;
+    }
+
+    /** Height of the storage rows on screen: all of them, or as many as fit the window. */
+    protected int getVisibleStorageHeight() {
+        return slotScroller == null ? container.getStorageInventoryHeight() : slotScroller.getVisibleRows() * 18;
     }
 
     public StorageContainerBase getContainer() {
@@ -90,6 +111,10 @@ public abstract class StorageScreenBase extends GuiContainer {
 
     @Override
     public void initGui() {
+        if (slotScroller != null) {
+            slotScroller.update(height);
+            ySize = 114 + getVisibleStorageHeight();
+        }
         super.initGui();
         settingsTabControl = new UpgradeSettingsTabControl(new Position(guiLeft + xSize, guiTop + 4), this);
         initUpgradeInventoryParts();
@@ -116,7 +141,7 @@ public abstract class StorageScreenBase extends GuiContainer {
             return;
         }
         int x = SLOTS_X_OFFSET + container.getSlotsOnLine() * 18;
-        int height = container.getNumberOfRows() * 18;
+        int height = getVisibleStorageHeight();
         for (Map.Entry<Integer, UpgradeContainerBase<?, ?>> entry : container.getUpgradeContainers().entrySet()) {
             UpgradeInventoryPartBase<?> part = UpgradeGuiManager.getInventoryPart(entry.getKey(), entry.getValue(), new Position(x, SLOTS_Y_OFFSET), height, this);
             if (part != null) {
@@ -253,17 +278,29 @@ public abstract class StorageScreenBase extends GuiContainer {
         StorageBackgroundProperties properties = container.getBackgroundProperties();
         mc.getTextureManager().bindTexture(properties.getTexture());
         // The texture has a top part and a bottom part; together they stretch to any row count.
-        int halfSlotHeight = container.getStorageInventoryHeight() / 2;
+        int halfSlotHeight = getVisibleStorageHeight() / 2;
         Gui.drawModalRectWithCustomSizedTexture(guiLeft, guiTop, 0, 0, xSize, SLOTS_Y_OFFSET + halfSlotHeight, 256, 256);
-        int bottomHeight = container.getStorageInventoryHeight() - halfSlotHeight;
+        int bottomHeight = getVisibleStorageHeight() - halfSlotHeight;
         Gui.drawModalRectWithCustomSizedTexture(guiLeft, guiTop + SLOTS_Y_OFFSET + halfSlotHeight, 0, 256 - (PLAYER_INVENTORY_HEIGHT + bottomHeight),
                 xSize, PLAYER_INVENTORY_HEIGHT + bottomHeight, 256, 256);
         drawStorageSlotsBackground();
+        if (slotScroller != null) {
+            slotScroller.drawScrollbar(getScrollbarX(), guiTop + SLOTS_Y_OFFSET);
+        }
+    }
+
+    /** In the right border, beside the storage rows (a tank or battery sits in the columns, not there). */
+    private int getScrollbarX() {
+        return guiLeft + xSize - 6;
     }
 
     /** The storage slots' backgrounds: rows of slots by default. */
     protected void drawStorageSlotsBackground() {
         mc.getTextureManager().bindTexture(SLOTS_BACKGROUND);
+        if (slotScroller != null && slotScroller.isScrolling()) {
+            slotScroller.drawSlotBackgrounds(guiLeft, guiTop);
+            return;
+        }
         int slotsOnLine = container.getSlotsOnLine();
         int fullRows = container.getNumberOfInventorySlots() / slotsOnLine;
         int remainingSlots = container.getNumberOfInventorySlots() % slotsOnLine;
@@ -306,6 +343,10 @@ public abstract class StorageScreenBase extends GuiContainer {
 
     @Override
     protected void mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
+        if (mouseButton == 0 && slotScroller != null && slotScroller.scrollTo(mouseX, mouseY, getScrollbarX(), guiTop + SLOTS_Y_OFFSET)) {
+            draggingScrollbar = true;
+            return;
+        }
         for (ToggleButton<Boolean> upgradeSwitch : upgradeSwitches) {
             if (upgradeSwitch.mouseClicked(mouseX, mouseY, mouseButton)) {
                 return;
@@ -330,6 +371,24 @@ public abstract class StorageScreenBase extends GuiContainer {
             return;
         }
         super.mouseClicked(mouseX, mouseY, mouseButton);
+    }
+
+    @Override
+    protected void mouseClickMove(int mouseX, int mouseY, int clickedMouseButton, long timeSinceLastClick) {
+        if (draggingScrollbar) {
+            slotScroller.scrollTo(getScrollbarX(), mouseY, getScrollbarX(), guiTop + SLOTS_Y_OFFSET);
+            return;
+        }
+        super.mouseClickMove(mouseX, mouseY, clickedMouseButton, timeSinceLastClick);
+    }
+
+    @Override
+    protected void mouseReleased(int mouseX, int mouseY, int state) {
+        if (draggingScrollbar) {
+            draggingScrollbar = false;
+            return;
+        }
+        super.mouseReleased(mouseX, mouseY, state);
     }
 
     @Override
@@ -382,8 +441,16 @@ public abstract class StorageScreenBase extends GuiContainer {
             if (settingsTabControl.mouseScrolled(mouseX, mouseY, Integer.signum(wheel))) {
                 return;
             }
+            if (slotScroller != null && slotScroller.isScrolling() && isOverStorageRows(mouseX, mouseY)) {
+                slotScroller.scroll(-Integer.signum(wheel));
+                return;
+            }
         }
         super.handleMouseInput();
+    }
+
+    private boolean isOverStorageRows(int mouseX, int mouseY) {
+        return mouseX >= guiLeft && mouseX < guiLeft + xSize && mouseY >= guiTop + SLOTS_Y_OFFSET && mouseY < guiTop + SLOTS_Y_OFFSET + getVisibleStorageHeight();
     }
 
     /** The upgrade column and open tabs count as inside, or clicking them would drop the held stack. */

@@ -4,6 +4,7 @@
 
 - Detects mangrove, cherry and bamboo wood from other mods (any mod's `<wood>_planks` and its slab), for Storage's new woods.
 - Crimson and warped wood are found the same way, so more mods' Nether woods count.
+- Storage screens taller than the window now scroll their rows (mouse wheel or the bar on the right) instead of running off screen. Hit at GUI scale 4 on 1080p with gold, diamond and bigger backpacks and the large Storage tiers. The settings screen scrolls too.
 
 ## 1.1.0 (2026-10-21)
 
