@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0 (2026-11-12)
+
+- Detects mangrove, cherry and bamboo wood from other mods (any mod's `<wood>_planks` and its slab), for Storage's new woods.
+- Crimson and warped wood are found the same way, so more mods' Nether woods count.
+
 ## 1.1.0 (2026-10-21)
 
 Adds what Sophisticated Storage Legacy and the new Backpacks features need; both require 1.1.0.

@@ -30,6 +30,7 @@ gradlew build copyToDependents
 - `copyToDependents` puts `SophisticatedCoreLegacy-<version>-dev.jar` (MCP names) into the other two workspaces' `deps/`. They depend on it with `compile name: "SophisticatedCoreLegacy-${core_version}-dev"`.
 - **Not `deobfCompile`:** their `flatDir` repo matches jars by file name, so ForgeGradle's deobfuscated copy is ignored and javac gets the SRG jar ("does not override abstract method func_75145_c"). The Baubles `deobfProvided` dependency in Backpacks has the same problem, which is why it has to be copied into `eclipse/mods` by hand.
 - Never rebuild Core while a dependent's runClient/runServer is running.
+- In a git worktree named `SophisticatedCoreLegacy-<suffix>`, `copyToDependents` fills the `deps/` of `SophisticatedBackpacksLegacy-<suffix>` and `SophisticatedStorageLegacy-<suffix>` instead, so a branch never replaces the main checkouts' jar.
 
 ## Moving to Core later
 

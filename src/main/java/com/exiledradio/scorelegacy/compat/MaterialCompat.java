@@ -35,8 +35,10 @@ import java.util.Locale;
  * Farmer's Future Delight, Deeper Depths, Ice and Fire...);</li>
  * <li>netherite: {@code ingotNetherite} (Future MC, Nether Backport); the netherite mods that
  * register no ore name are added to it here;</li>
- * <li>crimson and warped: Nether Backport's or Farmer's Future Delight's planks, put in the ore
- * dictionary here as {@code plankCrimson} / {@code slabCrimson} and the warped ones;</li>
+ * <li>crimson, warped, mangrove, cherry and bamboo: any mod's block named {@code <wood>_planks}
+ * and its slab ({@code <wood>_slab} or {@code <wood>_slab_half}), plus a few mods that name them
+ * otherwise, put in the ore dictionary here as {@code plankCrimson} / {@code slabCrimson} and so
+ * on;</li>
  * <li>the smoker, blast furnace and stonecutter, for the original's smoking, blasting and
  * stonecutter upgrades: any mod's block named {@code smoker}, {@code blast_furnace} or
  * {@code stonecutter} (Future MC, VillagerBackport...), put in the ore dictionary here under
@@ -55,7 +57,10 @@ public final class MaterialCompat {
         WARPED("plankWarped"),
         SMOKER("sophisticatedSmoker"),
         BLAST_FURNACE("sophisticatedBlastFurnace"),
-        STONECUTTER("sophisticatedStonecutter");
+        STONECUTTER("sophisticatedStonecutter"),
+        MANGROVE("plankMangrove"),
+        CHERRY("plankCherry"),
+        BAMBOO("plankBamboo");
 
         private final String oreName;
         private boolean available = false;
@@ -89,6 +94,9 @@ public final class MaterialCompat {
     private static final String[] CRIMSON_SLABS = {"nb:crimson_slab_half", "farmers_future_delight:crimson_slab"};
     private static final String[] WARPED_SLABS = {"nb:warped_slab_half", "farmers_future_delight:warped_slab"};
 
+    // Woods 1.12 lacks; any mod's <wood>_planks and <wood>_slab count.
+    private static final String[] NEW_WOODS = {"crimson", "warped", "mangrove", "cherry", "bamboo"};
+
     private static final Gson GSON = new Gson();
 
     private MaterialCompat() {}
@@ -102,6 +110,11 @@ public final class MaterialCompat {
         addOreNames("plankWarped", WARPED_PLANKS);
         addOreNames("slabCrimson", CRIMSON_SLABS);
         addOreNames("slabWarped", WARPED_SLABS);
+        for (String wood : NEW_WOODS) {
+            String cap = Character.toUpperCase(wood.charAt(0)) + wood.substring(1);
+            addOreNames("plank" + cap, findByPath(wood + "_planks"));
+            addOreNames("slab" + cap, findByPath(wood + "_slab", wood + "_slab_half"));
+        }
         addWorkstationOreNames(Material.SMOKER.oreName, "smoker");
         addWorkstationOreNames(Material.BLAST_FURNACE.oreName, "blast_furnace");
         addWorkstationOreNames(Material.STONECUTTER.oreName, "stonecutter");
@@ -163,13 +176,23 @@ public final class MaterialCompat {
 
     /** Every mod's block with this registry path (a backported workstation) goes under the ore name. */
     private static void addWorkstationOreNames(String oreName, String path) {
+        addOreNames(oreName, findByPath(path));
+    }
+
+    /** Every mod's block with one of these registry paths (not vanilla's). */
+    private static String[] findByPath(String... paths) {
         java.util.List<String> names = new java.util.ArrayList<>();
         for (ResourceLocation name : Block.REGISTRY.getKeys()) {
-            if (!"minecraft".equals(name.getNamespace()) && path.equals(name.getPath())) {
-                names.add(name.toString());
+            if ("minecraft".equals(name.getNamespace())) {
+                continue;
+            }
+            for (String path : paths) {
+                if (path.equals(name.getPath())) {
+                    names.add(name.toString());
+                }
             }
         }
-        addOreNames(oreName, names.toArray(new String[0]));
+        return names.toArray(new String[0]);
     }
 
     private static boolean devStandInsLoaded = false;

@@ -92,8 +92,10 @@ task devJar(type: Jar) {
 // copies there.
 task copyToDependents(dependsOn: 'devJar') {
 	doLast {
+		// A worktree (SophisticatedCoreLegacy-<suffix>) feeds the dependents' worktrees with the same suffix.
+		def suffix = projectDir.name.startsWith('SophisticatedCoreLegacy') ? projectDir.name.substring('SophisticatedCoreLegacy'.length()) : ''
 		['SophisticatedBackpacksLegacy', 'SophisticatedStorageLegacy'].each { name ->
-			def depsDir = file("../${name}/deps")
+			def depsDir = file("../${name}${suffix}/deps")
 			if (depsDir.isDirectory()) {
 				fileTree(depsDir).matching { include 'SophisticatedCoreLegacy-*.jar' }.each { it.delete() }
 				copy {
