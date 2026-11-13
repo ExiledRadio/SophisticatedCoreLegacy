@@ -17,6 +17,12 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void preInit() {
         CoreKeyBindings.register();
+        com.exiledradio.scorelegacy.settings.client.SettingsClient.init();
+    }
+
+    @Override
+    public void loadComplete() {
+        FailedGuiGuard.install();
     }
 
     @Override

@@ -2,6 +2,8 @@
 
 ## 1.2.0 (2026-11-12)
 
+- **Sophisticated Settings:** one settings screen for Sophisticated Backpacks Legacy and Sophisticated Storage Legacy, opened from each mod's Config button in Mods. Features with on/off switches, search, Restart and Client/Server badges, a list editor, and operators can change a server's settings from the screen. The .cfg files do not change. Backpacks and Storage register with it.
+- When a mod's screen fails to open, the player's inventory is put back in step with the server instead of clicks snapping back.
 - Detects mangrove, cherry and bamboo wood from other mods (any mod's `<wood>_planks` and its slab), for Storage's new woods.
 - Crimson and warped wood are found the same way, so more mods' Nether woods count.
 - Storage screens taller than the window now scroll their rows (mouse wheel or the bar on the right) instead of running off screen. Hit at GUI scale 4 on 1080p with gold, diamond and bigger backpacks and the large Storage tiers. The settings screen scrolls too.
