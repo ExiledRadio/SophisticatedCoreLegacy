@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.0 (2026-12-24)
+
+- Finds pale oak and poplar wood from other mods, for Sophisticated Storage Legacy's new woods.
+
 ## 1.2.0 (2026-11-12)
 
 - **Sophisticated Settings:** one settings screen for Sophisticated Backpacks Legacy and Sophisticated Storage Legacy, opened from each mod's Config button in Mods. Features with on/off switches, search, Restart and Client/Server badges, a list editor, and operators can change a server's settings from the screen. The .cfg files do not change. Backpacks and Storage register with it.

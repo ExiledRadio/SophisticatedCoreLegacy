@@ -4,6 +4,7 @@
 package com.exiledradio.scorelegacy.compat;
 
 import com.exiledradio.scorelegacy.SophisticatedCoreLegacy;
+import com.google.common.base.CaseFormat;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import net.minecraft.block.Block;
@@ -35,7 +36,7 @@ import java.util.Locale;
  * Farmer's Future Delight, Deeper Depths, Ice and Fire...);</li>
  * <li>netherite: {@code ingotNetherite} (Future MC, Nether Backport); the netherite mods that
  * register no ore name are added to it here;</li>
- * <li>crimson, warped, mangrove, cherry and bamboo: any mod's block named {@code <wood>_planks}
+ * <li>crimson, warped, mangrove, cherry, bamboo, pale oak and poplar: any mod's block named {@code <wood>_planks}
  * and its slab ({@code <wood>_slab} or {@code <wood>_slab_half}), plus a few mods that name them
  * otherwise, put in the ore dictionary here as {@code plankCrimson} / {@code slabCrimson} and so
  * on;</li>
@@ -60,7 +61,9 @@ public final class MaterialCompat {
         STONECUTTER("sophisticatedStonecutter"),
         MANGROVE("plankMangrove"),
         CHERRY("plankCherry"),
-        BAMBOO("plankBamboo");
+        BAMBOO("plankBamboo"),
+        PALE_OAK("plankPaleOak"),
+        POPLAR("plankPoplar");
 
         private final String oreName;
         private boolean available = false;
@@ -95,7 +98,7 @@ public final class MaterialCompat {
     private static final String[] WARPED_SLABS = {"nb:warped_slab_half", "farmers_future_delight:warped_slab"};
 
     // Woods 1.12 lacks; any mod's <wood>_planks and <wood>_slab count.
-    private static final String[] NEW_WOODS = {"crimson", "warped", "mangrove", "cherry", "bamboo"};
+    private static final String[] NEW_WOODS = {"crimson", "warped", "mangrove", "cherry", "bamboo", "pale_oak", "poplar"};
 
     private static final Gson GSON = new Gson();
 
@@ -111,7 +114,7 @@ public final class MaterialCompat {
         addOreNames("slabCrimson", CRIMSON_SLABS);
         addOreNames("slabWarped", WARPED_SLABS);
         for (String wood : NEW_WOODS) {
-            String cap = Character.toUpperCase(wood.charAt(0)) + wood.substring(1);
+            String cap = CaseFormat.LOWER_UNDERSCORE.to(CaseFormat.UPPER_CAMEL, wood);
             addOreNames("plank" + cap, findByPath(wood + "_planks"));
             addOreNames("slab" + cap, findByPath(wood + "_slab", wood + "_slab_half"));
         }
