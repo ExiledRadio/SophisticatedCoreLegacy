@@ -434,19 +434,28 @@ public abstract class StorageScreenBase extends GuiContainer {
 
     @Override
     public void handleMouseInput() throws IOException {
-        int wheel = Mouse.getEventDWheel();
-        if (wheel != 0) {
-            int mouseX = Mouse.getEventX() * width / mc.displayWidth;
-            int mouseY = height - Mouse.getEventY() * height / mc.displayHeight - 1;
-            if (settingsTabControl.mouseScrolled(mouseX, mouseY, Integer.signum(wheel))) {
-                return;
-            }
-            if (slotScroller != null && slotScroller.isScrolling() && isOverStorageRows(mouseX, mouseY)) {
-                slotScroller.scroll(-Integer.signum(wheel));
-                return;
-            }
+        // Normally CoreClientEvents has done this already; this is for mods that call the screen directly.
+        if (!handleWheel()) {
+            super.handleMouseInput();
         }
-        super.handleMouseInput();
+    }
+
+    /** Uses the current mouse event if it is a wheel turn over an open tab or scrolling storage rows. */
+    public boolean handleWheel() {
+        int wheel = Mouse.getEventDWheel();
+        if (wheel == 0) {
+            return false;
+        }
+        int mouseX = Mouse.getEventX() * width / mc.displayWidth;
+        int mouseY = height - Mouse.getEventY() * height / mc.displayHeight - 1;
+        if (settingsTabControl.mouseScrolled(mouseX, mouseY, Integer.signum(wheel))) {
+            return true;
+        }
+        if (slotScroller != null && slotScroller.isScrolling() && isOverStorageRows(mouseX, mouseY)) {
+            slotScroller.scroll(-Integer.signum(wheel));
+            return true;
+        }
+        return false;
     }
 
     private boolean isOverStorageRows(int mouseX, int mouseY) {

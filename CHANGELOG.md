@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.2 (2026-12-25)
+
+- Scrolling over an upgrade tab, such as the Experience Pump's levels, now changes the number. With JEI's item list open, the wheel turned JEI's pages instead.
+
 ## 1.3.1 (2026-12-25)
 
 - **Experience Pump:** the level shown on screen could stay at its old value after "Store All Experience", or after the pump itself, when the levels had come from a command or another mod. The experience was in the tank, but the screen still showed it on the player.
