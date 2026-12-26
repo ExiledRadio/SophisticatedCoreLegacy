@@ -66,6 +66,9 @@ public final class XpHelper {
      * Sets the player's experience to an exact total. 1.12's addExperience can't take negative
      * amounts, and when it crosses many levels at once its float maths lands a hair short (19
      * levels and a full bar instead of 20), so level and progress are set directly.
+     * The server only tells the client when experienceTotal changes, and levels from commands or
+     * other mods leave that alone: the new total can equal the old one while the levels differ.
+     * Adding no levels makes the server send them either way.
      */
     public static void setPlayerTotalExperience(EntityPlayer player, int total) {
         int clamped = Math.max(0, total);
@@ -73,5 +76,6 @@ public final class XpHelper {
         player.experienceLevel = level;
         player.experience = (float) (clamped - getExperienceForLevel(level)) / player.xpBarCap();
         player.experienceTotal = clamped;
+        player.addExperienceLevel(0);
     }
 }

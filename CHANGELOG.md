@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.1 (2026-12-25)
+
+- **Experience Pump:** the level shown on screen could stay at its old value after "Store All Experience", or after the pump itself, when the levels had come from a command or another mod. The experience was in the tank, but the screen still showed it on the player.
+- **Experience Pump:** the level it stops at can now be changed by clicking as well as scrolling. Left-click raises it, right-click lowers it, and holding Shift changes it by 10.
+
 ## 1.3.0 (2026-12-24)
 
 - Finds pale oak and poplar wood from other mods, for Sophisticated Storage Legacy's new woods.

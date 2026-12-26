@@ -20,7 +20,10 @@ import com.exiledradio.scorelegacy.upgrades.xppump.AutomationDirection;
 import com.exiledradio.scorelegacy.upgrades.xppump.XpPumpUpgradeContainer;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
+import net.minecraft.client.audio.PositionedSoundRecord;
+import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.resources.I18n;
+import net.minecraft.init.SoundEvents;
 import net.minecraft.util.text.TextFormatting;
 
 import java.util.List;
@@ -32,7 +35,7 @@ import static com.exiledradio.scorelegacy.client.gui.controls.ButtonDefinitions.
 import static com.exiledradio.scorelegacy.client.gui.controls.ButtonDefinitions.icon;
 
 /**
- * Direction and stop level (scroll to change), Mending repair, and buttons to take all, take
+ * Direction and stop level (scroll or click to change), Mending repair, and buttons to take all, take
  * N levels, store N levels (scroll either to change N) and store all.
  */
 public class XpPumpUpgradeTab extends UpgradeSettingsTab<XpPumpUpgradeContainer> {
@@ -59,7 +62,7 @@ public class XpPumpUpgradeTab extends UpgradeSettingsTab<XpPumpUpgradeContainer>
         addHideableChild(new ToggleButton<>(new Position(x + 3, y + currentYOffset), DIRECTION,
                 button -> container.setDirection(container.getDirection().next()), container::getDirection));
         addHideableChild(new LevelSelector(new Position(x + 21, y + currentYOffset), () -> String.valueOf(container.getLevel()),
-                delta -> container.setLevel(container.getLevel() + (delta > 0 ? 1 : -1))));
+                delta -> container.setLevel(Math.max(0, container.getLevel() + delta))));
         currentYOffset += 20;
         if (((XpPumpUpgradeItem) container.getUpgradeStack().getItem()).getConfig().mendingOn) {
             addHideableChild(new ToggleButton<>(new Position(x + 3, y + currentYOffset), MEND_ITEMS,
@@ -104,15 +107,15 @@ public class XpPumpUpgradeTab extends UpgradeSettingsTab<XpPumpUpgradeContainer>
         }
     }
 
-    /** The level the pump stops at, changed with the mouse wheel. */
+    /** The level the pump stops at, changed with the mouse wheel or clicks (left up, right down), by 10 with Shift. */
     private static class LevelSelector extends Widget {
         private final Supplier<String> getText;
-        private final IntConsumer onScroll;
+        private final IntConsumer onChange;
 
-        LevelSelector(Position position, Supplier<String> getText, IntConsumer onScroll) {
+        LevelSelector(Position position, Supplier<String> getText, IntConsumer onChange) {
             super(position);
             this.getText = getText;
-            this.onScroll = onScroll;
+            this.onChange = onChange;
         }
 
         @Override
@@ -135,8 +138,23 @@ public class XpPumpUpgradeTab extends UpgradeSettingsTab<XpPumpUpgradeContainer>
 
         @Override
         public boolean mouseScrolled(int mouseX, int mouseY, int delta) {
-            onScroll.accept(delta);
+            change(delta > 0);
             return true;
+        }
+
+        @Override
+        public boolean mouseClicked(int mouseX, int mouseY, int button) {
+            if (button != 0 && button != 1) {
+                return false;
+            }
+            minecraft.getSoundHandler().playSound(PositionedSoundRecord.getMasterRecord(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+            change(button == 0);
+            return true;
+        }
+
+        private void change(boolean up) {
+            int step = GuiScreen.isShiftKeyDown() ? 10 : 1;
+            onChange.accept(up ? step : -step);
         }
 
         @Override
