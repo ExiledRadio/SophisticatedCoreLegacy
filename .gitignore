@@ -31,3 +31,14 @@ deps/*.jar
 # Python bytecode from the tools
 __pycache__/
 *.pyc
+
+# Working notes stay off GitHub
+/PLAN.md
+/ARCHITECTURE.md
+*_PLAN.md
+/docs/PLAN.md
+/docs/dev/
+/docs/curseforge/SCREENSHOTS.md
+/docs/curseforge/PHOTOS.md
+/reddit-post.md
+/discord-teaser.md
